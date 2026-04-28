@@ -6,12 +6,18 @@ import { formatDuration } from '../lib/format'
 interface VideoCardProps {
   video: Video
   thumbVersion: number
+  thumbHeight?: number
   onActivate?: (video: Video) => void
 }
 
 // IG-style tile: 16:9 thumbnail with duration badge, filename + meta below.
 // Lazy-requests its thumbnail when first scrolled into view (200px ahead).
-export function VideoCard({ video, thumbVersion, onActivate }: VideoCardProps): JSX.Element {
+export function VideoCard({
+  video,
+  thumbVersion,
+  thumbHeight,
+  onActivate
+}: VideoCardProps): JSX.Element {
   const ref = useRef<HTMLButtonElement | null>(null)
   const [requested, setRequested] = useState(!!video.thumbnailPath)
   const [loaded, setLoaded] = useState(false)
@@ -44,17 +50,20 @@ export function VideoCard({ video, thumbVersion, onActivate }: VideoCardProps): 
     <button
       ref={ref}
       onClick={() => onActivate?.(video)}
-      className="group flex flex-col text-left focus:outline-none"
+      className="group flex w-full min-w-0 flex-col text-left focus:outline-none"
       title={video.path}
     >
-      <div className="relative aspect-video w-full overflow-hidden rounded-md bg-card ring-1 ring-border transition group-hover:ring-accent/60">
+      <div
+        className="relative aspect-video w-full shrink-0 overflow-hidden rounded-md bg-black ring-1 ring-border transition group-hover:ring-accent/60"
+        style={thumbHeight ? { height: `${thumbHeight}px` } : undefined}
+      >
         <img
           src={src}
           alt=""
           loading="lazy"
           onLoad={() => setLoaded(true)}
           onError={() => setLoaded(false)}
-          className={`h-full w-full object-cover transition-opacity duration-200 ${
+          className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-200 ${
             loaded ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -77,14 +86,14 @@ export function VideoCard({ video, thumbVersion, onActivate }: VideoCardProps): 
         )}
       </div>
 
-      <div className="mt-2 px-0.5">
-        <div className="line-clamp-2 text-[13px] leading-tight text-fg/90 group-hover:text-fg">
+      <div className="mt-2 w-full min-w-0 overflow-hidden px-0.5">
+        <div className="line-clamp-2 break-all text-[13px] leading-tight text-fg/90 group-hover:text-fg">
           {video.filename}
         </div>
-        <div className="mt-1 flex items-center gap-1.5 text-[10px] text-muted">
+        <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[10px] text-muted">
           {video.relativeDir && video.relativeDir !== '(root)' && (
             <span
-              className="truncate rounded bg-border/40 px-1.5 py-0.5"
+              className="min-w-0 truncate rounded bg-border/40 px-1.5 py-0.5"
               title={video.relativeDir}
             >
               {video.relativeDir}

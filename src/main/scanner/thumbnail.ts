@@ -19,8 +19,12 @@ const FFMPEG_PATH: string = (ffmpegPath as unknown as string) ?? ''
 if (!FFMPEG_PATH) log.error('[thumb] ffmpeg-static path is not available')
 
 const THUMB_WIDTH = 480
+const THUMB_HEIGHT = 270 // 16:9 — letterboxed so portrait videos don't break grid layout.
 const JPEG_QUALITY = 4 // ffmpeg q:v 1-31, lower = better. 4 = visibly lossy but small.
 const MAX_CONCURRENT = 4
+// Bump when the thumbnail layout/format changes — old hashes become orphans
+// and new thumbs regenerate lazily on next request.
+const THUMB_VERSION = 2
 
 let thumbnailDirCached: string | null = null
 
@@ -44,9 +48,10 @@ interface ThumbnailPaths {
 function pathsFor(videoPath: string): ThumbnailPaths {
   const hash = hashPath(videoPath)
   const dir = getThumbnailDir()
+  const suffix = THUMB_VERSION > 1 ? `.v${THUMB_VERSION}` : ''
   return {
-    jpg: join(dir, `${hash}.jpg`),
-    failedMarker: join(dir, `${hash}.failed`)
+    jpg: join(dir, `${hash}${suffix}.jpg`),
+    failedMarker: join(dir, `${hash}${suffix}.failed`)
   }
 }
 
@@ -67,12 +72,18 @@ async function runFfmpeg(
 ): Promise<void> {
   // -ss before -i is fast (seek by keyframe) but less precise. For thumbnails
   // imprecision is fine and the speed difference matters at scale.
+  // Letterbox into a fixed 16:9 canvas so portrait/square sources don't produce
+  // taller JPGs that mismatch the grid's aspect-video tiles.
+  const vf =
+    `scale=${THUMB_WIDTH}:${THUMB_HEIGHT}:force_original_aspect_ratio=decrease,` +
+    `pad=${THUMB_WIDTH}:${THUMB_HEIGHT}:(ow-iw)/2:(oh-ih)/2:color=black,` +
+    `setsar=1`
   const args = [
     '-y',
     '-ss', String(seekSeconds),
     '-i', videoPath,
     '-frames:v', '1',
-    '-vf', `scale=${THUMB_WIDTH}:-2`,
+    '-vf', vf,
     '-q:v', String(JPEG_QUALITY),
     '-an',
     outPath

@@ -50,6 +50,13 @@ function ensureSchema(database: Database): void {
   if (row.length === 0 || row[0].values.length === 0) {
     database.run('INSERT INTO schema_version (version) VALUES (?)', [SCHEMA_VERSION])
   }
+  // Clear thumbnail paths produced by the old (non-letterboxed) generator so
+  // they regenerate lazily into the new uniform 480×270 layout. Idempotent —
+  // once all stale paths are NULL or already point at .v2.jpg, this no-ops.
+  database.run(
+    "UPDATE videos SET thumbnail_path = NULL " +
+      "WHERE thumbnail_path IS NOT NULL AND thumbnail_path NOT LIKE '%.v2.jpg'"
+  )
 }
 
 export async function openDatabase(): Promise<Database> {

@@ -110,6 +110,7 @@ export function VideoGrid({
                       <VideoCard
                         video={v}
                         thumbVersion={thumbVersionMap[v.id] ?? 0}
+                        thumbHeight={thumbHeight}
                         onActivate={onActivate}
                       />
                     </VideoCardMenu>
