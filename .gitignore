@@ -1,0 +1,33 @@
+node_modules/
+out/
+release/
+dist/
+.vite/
+.cache/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local user data
+resources/mpv/
+# uosc is fetched by `npm run fetch-mpv`; vp-navigate.lua is committed.
+resources/mpv-config/fonts/
+resources/mpv-config/scripts/uosc/
+resources/mpv-config/scripts/uosc.lua
+
+.env
+.env.local
+
+# Claude Code local settings
+.claude/
