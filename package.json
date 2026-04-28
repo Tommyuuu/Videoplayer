@@ -10,8 +10,8 @@
     "preview": "node scripts/run-without-run-as-node.mjs electron-vite preview",
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.preload.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
     "fetch-mpv": "node scripts/fetch-mpv.mjs",
-    "dist": "node scripts/run-without-run-as-node.mjs electron-vite build && electron-builder",
-    "dist:dir": "node scripts/run-without-run-as-node.mjs electron-vite build && electron-builder --dir"
+    "dist": "npm run fetch-mpv && node scripts/run-without-run-as-node.mjs electron-vite build && electron-builder",
+    "dist:dir": "npm run fetch-mpv && node scripts/run-without-run-as-node.mjs electron-vite build && electron-builder --dir"
   },
   "dependencies": {
     "@ffprobe-installer/ffprobe": "^2.1.2",
